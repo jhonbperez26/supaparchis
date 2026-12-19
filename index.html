@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a SupaParchís game</title>
+<meta name="description" content="You're invited to a SupaParchís game. Tap to join the room.">
+<meta property="og:title" content="Join my SupaParchís game!">
+<meta property="og:description" content="Tap to open SupaParchís and join the room.">
+<style>
+  :root { --red:#d8433b; --green:#3e9a4a; --blue:#2f6fbf; --yellow:#e8b923; --ink:#1a1f3a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink);
+    background: #5f9b4f linear-gradient(160deg, #78b464, #4c8540);
+  }
+  main {
+    width: min(92vw, 420px); background: #fffdf6; border-radius: 28px; padding: 28px 24px 24px;
+    text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.25);
+  }
+  .board { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 72px; height: 72px; margin: 0 auto 14px; }
+  .board span { border-radius: 8px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  p { margin: 6px 0; line-height: 1.4; }
+  .label { margin-top: 18px; font-size: .8rem; letter-spacing: .12em; color: #6a6f85; font-weight: 700; }
+  .code {
+    display: inline-block; margin: 6px 0 20px; padding: 8px 22px; border-radius: 16px;
+    background: #f6d76a; font-size: 2.6rem; font-weight: 800; letter-spacing: .14em;
+  }
+  .btn {
+    display: block; width: 100%; padding: 18px; border: 0; border-radius: 18px; text-decoration: none;
+    background: var(--green); color: #fff; font-size: 1.25rem; font-weight: 800;
+    box-shadow: 0 5px 0 #2c7236;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #2c7236; }
+  .note { margin-top: 16px; font-size: .9rem; color: #555b73; }
+  .warn { background: #fff1d6; border-radius: 14px; padding: 12px; margin-top: 16px; font-size: .95rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="board" aria-hidden="true">
+    <span style="background:var(--green)"></span><span style="background:var(--yellow)"></span>
+    <span style="background:var(--blue)"></span><span style="background:var(--red)"></span>
+  </div>
+  <h1>You're invited!</h1>
+  <p>A friend wants you in their SupaParchís game.</p>
+
+  <div id="has-code">
+    <div class="label">ROOM CODE</div>
+    <div class="code" id="code">----</div>
+    <a class="btn" id="open" href="#">Open SupaParchís</a>
+    <p class="note" id="hint">The game opens and joins the room by itself.</p>
+    <p class="warn" id="missing" hidden>
+      SupaParchís isn't on this phone yet. Ask your friend for the app, install it, then tap the link again.
+      Or open the game, tap <b>PLAY ONLINE</b> and type the code above.
+    </p>
+    <p class="warn" id="not-android" hidden>
+      SupaParchís is for Android phones. On an Android phone with the game, tap the link again,
+      or open the game, tap <b>PLAY ONLINE</b> and type the code above.
+    </p>
+  </div>
+
+  <p class="warn" id="no-code" hidden>This invitation link has no room code. Ask your friend to share it again.</p>
+</main>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var code = (params.get("code") || "").toUpperCase();
+    if (!/^[A-Z]{4}$/.test(code)) {
+      document.getElementById("has-code").hidden = true;
+      document.getElementById("no-code").hidden = false;
+      return;
+    }
+    document.getElementById("code").textContent = code;
+
+    var android = /Android/i.test(navigator.userAgent);
+    var open = document.getElementById("open");
+    if (!android) {
+      open.hidden = true;
+      document.getElementById("hint").hidden = true;
+      document.getElementById("not-android").hidden = false;
+      return;
+    }
+    // Chrome opens the app; if it isn't installed it comes back here with missing=1.
+    var back = location.origin + location.pathname + "?code=" + code + "&missing=1";
+    open.href = "intent://join?code=" + code +
+      "#Intent;scheme=supaparchis;package=com.supaparchis.game;S.browser_fallback_url=" +
+      encodeURIComponent(back) + ";end";
+    if (params.get("missing") === "1") {
+      document.getElementById("hint").hidden = true;
+      document.getElementById("missing").hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>
